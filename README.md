@@ -1,11 +1,13 @@
-This file contains Gen AI and Agentic AI Capstone Projects
-Steps to run the Projects
-1. create a virtual environment of python
-  python -m venv dev
-2. Activate the environment
-  dev\Scripts\activate
-3. Install the libraries
-  pip install -r requirements.txt
-4. Add the API key in the config file
-5. Run the main file
-   streamlit run src\main.py
+# Autonomous Web Research Agent
+Plans searches, gathers web sources, writes a cited report, reflects and searches again if gaps remain, then checks each cited claim.
+
+**Stack:** Python, LangGraph, Groq, DDGS, Streamlit
+
+## Run
+1. `pip install -r requirements.txt`
+2. Add `GROQ_API_KEY` to `.streamlit/secrets.toml`
+3. `streamlit run app.py`
+
+## Limitations
+Citation numbers are checked against the source list, and an LLM judges support from short extracts, so it can also be wrong.
+It reads search result extracts, not always full pages.
