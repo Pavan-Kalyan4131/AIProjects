@@ -11,3 +11,5 @@ langgraph-checkpoint==2.0.24
 pyvis
 bs4
 rdflib
+groq
+ddgs
