@@ -1,11 +1,13 @@
-This file contains Gen AI and Agentic AI Capstone Projects
-Steps to run the Projects
-1. create a virtual environment of python
-  python -m venv dev
-2. Activate the environment
-  dev\Scripts\activate
-3. Install the libraries
-  pip install -r requirements.txt
-4. Add the details in config file regarding LLM configuration
-5. Run the main file
-   streamlit run src\main.py
+# CodeClarify
+Explains code for beginners or developers, answers follow-up questions, and draws a flowchart.
+
+**Stack:** Python, Streamlit, Groq API
+
+## Run
+1. `pip install -r requirements.txt`
+2. Add `GROQ_API_KEY = "your-key"` to `.streamlit/secrets.toml`
+3. `streamlit run app.py`
+
+## Limitations
+- Explanations can be wrong. Check them before relying on them.
+- The flowchart is AI-generated and may miss or simplify logic.
