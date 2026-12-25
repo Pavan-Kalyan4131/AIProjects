@@ -34,8 +34,8 @@ def is_code(code):
     return json.loads(reply).get("is_code") is True
 
 
-def explain(code, level, sections):
-    prompt = (f"Explain this code for a {level}. Use these headings only: "
+def explain(code, sections):
+    prompt = (f"Explain this code in simple terms. Use these headings only: "
               f"{', '.join(sections)}.\n<code>\n{code}\n</code>")
     return ask([{"role": "system", "content": RULES},
                 {"role": "user", "content": prompt}])
@@ -68,7 +68,6 @@ st.title("CodeClarify: AI Code Explanation and Learning Assistant")
 st.caption("Code is sent to an AI service. Do not paste confidential code or keys.")
 
 code = read_input()
-level = st.selectbox("Explain for", ["beginner", "experienced developer"])
 sections = st.multiselect("Sections", SECTIONS, default=SECTIONS[:3])
 
 # Forget old results when the code changes
@@ -84,7 +83,7 @@ if st.button("Explain code", type="primary"):
         try:
             with st.spinner("Explaining..."):
                 if is_code(code):
-                    st.session_state.explanation = explain(code, level, sections)
+                    st.session_state.explanation = explain(code, sections)
                     st.session_state.graph = flowchart(code)
                     st.session_state.chat = []
                 else:
