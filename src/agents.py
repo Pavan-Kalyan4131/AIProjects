@@ -29,15 +29,24 @@ def build(llm, search):
                 if isinstance(out, kind):
                     return out
             except (ValueError, KeyError, TypeError):
-                pass
+                print(f"Unusable reply for '{key}': {text[:500]!r}")
         raise ValueError(f"No valid '{key}' from the model")
 
     def plan(s):
-        queries = ask('Plan web research with 3 different search queries. '
-                      'Format: {"queries": [str]}', {"topic": s["topic"]}, "queries", list)
+        note = "Planned searches"
+        try:
+            queries = ask('Plan web research with 3 different search queries. '
+                          'Format: {"queries": ["first query", "second query", "third query"]}',
+                          {"topic": s["topic"]}, "queries", list)
+        except ValueError:
+            queries = []
         queries = [str(q) for q in queries][:3]
+        if not queries:
+            topic = s["topic"]
+            queries = [topic, f"{topic} challenges", f"{topic} examples"]
+            note = "Planner reply was unusable, so used default searches"
         return {"queries": queries, "sources": [], "rounds": 0,
-                "log": [f"Planned searches: {'; '.join(queries)}"]}
+                "log": [f"{note}: {'; '.join(queries)}"]}
 
     def gather(s):
         sources = list(s["sources"])
@@ -57,9 +66,13 @@ def build(llm, search):
         numbered = [{"id": i, "title": x["title"], "text": x["content"]}
                     for i, x in enumerate(s["sources"], 1)]
         # Plain Markdown: long text inside JSON breaks easily
-        system = ('Write a short Markdown report with a summary, key findings and '
-                  'limitations. Use only the sources. Cite each claim as [1] or [2][3]. '
-                  'Say when sources disagree. No links.' + SAFE)
+        system = ('Write a short report in exactly this Markdown format:\n'
+                  '## Summary\nOne short paragraph.\n\n'
+                  '## Key Findings\n- One bullet per finding.\n\n'
+                  '## Limitations\n- One bullet per limitation.\n\n'
+                  'Use only the sources. Each sentence states one fact and has its citation, '
+                  'like [1] or [2][3], before the full stop. Say when sources disagree. '
+                  'No links, tables or sources section.' + SAFE)
         data = json.dumps({"topic": s["topic"], "sources": numbered})
         report = llm(system, data).strip() or llm(system, data).strip()
         if not report:
@@ -73,20 +86,28 @@ def build(llm, search):
     def reflect(s):
         if s["rounds"] >= MAX_ROUNDS:
             return {"queries": []}
-        queries = ask('Review the report for important gaps. Give up to 2 new search queries, '
-                      'or an empty list if it is good enough. Format: {"queries": [str]}',
-                      {"topic": s["topic"], "report": s["report"]}, "queries", list)
+        try:
+            queries = ask('Review the report for important gaps. Give up to 2 new search '
+                          'queries, or an empty list if it is good enough. '
+                          'Format: {"queries": ["query"]}',
+                          {"topic": s["topic"], "report": s["report"]}, "queries", list)
+        except ValueError:
+            return {"queries": [], "log": s["log"] + ["Reflection failed and was skipped"]}
         queries = [str(q) for q in queries][:2]
         note = f"found gaps: {'; '.join(queries)}" if queries else "found no major gaps"
         return {"queries": queries, "log": s["log"] + [f"Reflection {note}"]}
 
     def verify(s):
         claims = []
-        text = re.sub(r"([.!?])\s*((?:\[\d+\])+)", r" \2\1", s["report"])  # "x. [1]" -> "x [1]."
-        for part in re.split(r"(?<=[.!?])\s+|\n+", text):
-            ids = sorted({int(n) for n in re.findall(r"\[(\d+)\]", part)})
-            if ids:
-                claims.append({"claim": part.strip("-*# "), "cited": ids})
+        for part in re.split(r"(?<=[.!?])\s+|\n+", s["report"]):
+            ids = {int(n) for n in re.findall(r"\[(\d+)\]", part)}
+            words = re.findall(r"[A-Za-z]{2,}", part)
+            if len(words) >= 3:  # a real sentence
+                claims.append({"claim": part.strip("-*#| "), "cited": ids})
+            elif ids and claims:  # a lone "[1]" belongs to the sentence before it
+                claims[-1]["cited"] |= ids
+                claims[-1]["claim"] += " " + " ".join(f"[{n}]" for n in sorted(ids))
+        claims = [{**c, "cited": sorted(c["cited"])} for c in claims if c["cited"]]
         checks = []
         for i in range(0, len(claims), 5):  # small batches
             batch = claims[i:i + 5]
