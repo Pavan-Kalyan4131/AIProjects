@@ -9,7 +9,7 @@ st.set_page_config(page_title="Web Research Agent", page_icon="🔎")
 
 def llm(system, user):
     res = Groq(api_key=st.secrets["GROQ_API_KEY"]).chat.completions.create(
-        model="openai/gpt-oss-20b", temperature=0, max_completion_tokens=4000,
+        model="openai/gpt-oss-120b", temperature=0, max_completion_tokens=4000,
         reasoning_effort="low",
         messages=[{"role": "system", "content": system},
                   {"role": "user", "content": user}])
