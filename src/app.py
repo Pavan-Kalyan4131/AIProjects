@@ -5,7 +5,7 @@ from groq import Groq
 
 from diagram import PROMPT, to_dot
 
-MODEL = "openai/gpt-oss-20b"
+MODEL = "openai/gpt-oss-120b"
 MAX_CHARS = 8000
 SECTIONS = ["Code overview", "Line-by-line breakdown", "Key concepts",
             "Algorithm steps", "Data structures", "Edge cases", "Conclusion"]
