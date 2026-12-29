@@ -22,9 +22,6 @@ st.markdown("""
 [data-testid="stToolbarExternalLink"] {
     display: none !important;
 }
-
-/* Optional: hide menu + footer */
-#MainMenu {visibility: hidden;}
 </style>
 """, unsafe_allow_html=True)
 
