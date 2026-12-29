@@ -6,6 +6,18 @@ from agents import build
 
 st.set_page_config(page_title="Web Research Agent", page_icon="🔎")
 
+st.markdown("""
+<style>
+/* Hide Streamlit toolbar (GitHub icon, Deploy, etc.) */
+[data-testid="stToolbar"] {
+    display: none !important;
+}
+
+/* Optional: hide menu + footer */
+#MainMenu {visibility: hidden;}
+footer {visibility: hidden;}
+</style>
+""", unsafe_allow_html=True)
 
 def llm(system, user):
     res = Groq(api_key=st.secrets["GROQ_API_KEY"]).chat.completions.create(
