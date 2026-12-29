@@ -25,7 +25,6 @@ st.markdown("""
 
 /* Optional: hide menu + footer */
 #MainMenu {visibility: hidden;}
-footer {visibility: hidden;}
 </style>
 """, unsafe_allow_html=True)
 
