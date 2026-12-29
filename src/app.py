@@ -82,7 +82,7 @@ def read_input():
         return ""
 
 st.set_page_config(page_title="CodeClarify", page_icon="💻")
-st.title("CodeClarify: AI Code Explanation and Learning Assistant")
+st.title("💻 CodeClarify: AI Code Explanation and Learning Assistant")
 st.caption("Code is sent to an AI service. Do not paste confidential code or keys.")
 
 code = read_input()
