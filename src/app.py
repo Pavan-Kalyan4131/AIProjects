@@ -4,7 +4,7 @@ from ddgs import DDGS
 
 from agents import build
 
-st.set_page_config(page_title="Web Research Agent", page_icon="🔎")
+st.set_page_config(page_title="AI ResearchPilot", page_icon="🔎")
 
 st.markdown("""
 <style>
