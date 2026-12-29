@@ -37,7 +37,7 @@ def search(query):
     return [{"title": h["title"], "url": h["href"], "content": h["body"]} for h in hits]
 
 
-st.title("🔎 Autonomous Web Research Agent")
+st.title("🔎 AI ResearchPilot")
 st.markdown("Enter a topic. The agent plans, searches the web, writes a cited report "
             "and checks its own citations.")
 st.caption("AI-generated reports can be wrong. Check the sources.")
