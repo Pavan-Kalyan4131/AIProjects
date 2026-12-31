@@ -1,3 +1,4 @@
+import os
 import streamlit as st
 from groq import Groq
 from ddgs import DDGS
@@ -20,8 +21,12 @@ footer {visibility: hidden;}
 """, unsafe_allow_html=True)
 
 def llm(system, user):
-    res = Groq(api_key=st.secrets["GROQ_API_KEY"]).chat.completions.create(
-        model="openai/gpt-oss-120b", temperature=0, max_completion_tokens=4000,
+    api_key = st.secrets.get("GROQ_API_KEY") or os.environ.get("GROQ_API_KEY")
+    if not api_key:
+        raise RuntimeError("Set GROQ_API_KEY in Streamlit secrets or as an environment variable.")
+    selected_model = st.session_state.get("selected_model", "openai/gpt-oss-120b")
+    res = Groq(api_key=api_key).chat.completions.create(
+        model=selected_model, temperature=0, max_completion_tokens=4000,
         reasoning_effort="low",
         messages=[{"role": "system", "content": system},
                   {"role": "user", "content": user}])
@@ -41,7 +46,24 @@ st.title("🔎 AI ResearchPilot")
 st.markdown("Enter a topic. The agent plans, searches the web, writes a cited report "
             "and checks its own citations.")
 st.caption("AI-generated reports can be wrong. Check the sources.")
-st.subheader("Research topic")
+MODEL_OPTIONS = [
+    "openai/gpt-oss-20b",
+    "openai/gpt-oss-120b",
+    "qwen/qwen3.8-27b",
+]
+st.session_state.setdefault("selected_model", "openai/gpt-oss-120b")
+st.selectbox(
+    "Select AI model",
+    options=MODEL_OPTIONS,
+    key="selected_model",
+    help="Choose which Groq model will power all agent steps for this research run.",
+)
+st.text_input(
+    "Enter a topic",
+    max_chars=300,
+    key="research_topic",
+    placeholder="For example: impact of AI on software testing",
+)
 NODES = {"plan": "1. Plan\\nchoose searches", "search": "2. Search\\ncollect sources",
          "write": "3. Write\\ndraft the report", "reflect": "4. Reflect\\nfind gaps",
          "verify": "5. Verify\\ncheck citations"}
@@ -81,8 +103,7 @@ def run(topic):
     return state
 
 
-topic = st.text_input("Research topic", max_chars=300, label_visibility="collapsed",
-                      placeholder="For example: impact of AI on software testing")
+topic = st.session_state.research_topic
 
 if st.button("Research", type="primary"):
     if not topic.strip():
